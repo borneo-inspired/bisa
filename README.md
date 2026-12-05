@@ -1,43 +1,24 @@
-# Portal Pelatih SSB
+# Borneo Inspire
 
-Website untuk pelatih sepak bola: login member (nomor HP + PIN), pendaftaran pemain baru dengan verifikasi pelatih, daftar pemain, status iuran per bulan, dan pengingat pembayaran lewat WhatsApp.
+Satu repo untuk dua layanan Borneo Inspire, dengan halaman depan berisi dua kartu pilihan.
 
-## Aturan "satu pemain, satu klub"
+| Alamat | Isi |
+|---|---|
+| `/` (`index.html`) | Halaman depan: pilih Sepak Bola atau Air & Sawit |
+| `/sepakbola/` | Portal Borneo Inspire Soccer Academy: login pemain, daftar pemain baru, dasbor pelatih, pengingat iuran WhatsApp |
+| `/air/` | Borneo Inspired: konsultasi air bersih, sanitasi, produk & instalasi, layanan kebun sawit |
+| `/air/admin.html` | Admin booking & penawaran air/sawit |
 
-- Saat mendaftar, pemain wajib memilih status klub sebelumnya dan mencentang pernyataan.
-- Jika memilih **masih terdaftar di klub lain atau di sistem PSSI**, pendaftaran **langsung ditolak** dan tercatat di sheet `Pemain` dengan status `ditolak`.
-- Jika **pernah** di klub lain dan sudah keluar resmi, pendaftaran masuk antrean `menunggu`. Pelatih diminta mengecek surat keluar atau mutasi.
-- Nama yang sama dengan nomor HP atau tanggal lahir yang sama ditolak sebagai pendaftaran ganda.
-- Semua pendaftaran baru baru aktif setelah pelatih menekan **Setujui**.
+## Backend
 
-Catatan: data PSSI dan klub lain tidak terbuka untuk umum, jadi pengecekan ke sistem PSSI dilakukan manual oleh pelatih. Website ini mencatat pernyataan pemain sebagai bukti.
+Kedua website memakai Google Sheet + Apps Script masing-masing:
 
-## Cara memasang (sekitar 10 menit)
+- **Sepak bola:** `Code.gs` di folder utama repo ini. URL Web App diisi di `sepakbola/index.html` (`API_URL`).
+- **Air & sawit:** kode Apps Script ada di repo `jauharisaputra/borneo_inspired` (`apps-script/Code.gs`). URL Web App diisi di `air/js/config.js`.
 
-1. Buat Google Sheet baru, misalnya **Data SSB**.
-2. Di Sheet: **Ekstensi → Apps Script**. Hapus isi `Code.gs`, lalu tempel isi file [`apps-script/Code.gs`](apps-script/Code.gs).
-3. Ganti `PIN_PELATIH_AWAL` di baris atas (6 angka, jangan pakai contoh).
-4. Pilih fungsi `setup` di toolbar, klik **Run**, lalu izinkan akses. Sheet `Pemain`, `Bayar`, `Terkirim`, dan `Pengaturan` akan terbentuk, berisi 29 pemain awal.
-5. **Deploy → New deployment → Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   Salin URL yang berakhiran `/exec`.
-6. Buka `index.html`, cari `const API_URL = 'TEMPEL_URL_WEB_APP_DI_SINI';`, ganti dengan URL tadi, lalu commit.
-7. Aktifkan GitHub Pages: **Settings → Pages → Deploy from a branch → main / (root)**.
+Jika `Code.gs` diubah, buat versi baru di Apps Script: **Terapkan → Kelola deployment → Edit → Versi baru**.
 
-Website: https://jauharisaputra.github.io/sepakbola/
+## GitHub Pages
 
-Jika `Code.gs` diubah, lakukan **Deploy → Manage deployments → Edit → New version** agar perubahan aktif di URL yang sama.
-
-## Cara pakai
-
-- **Pemain lama (29 pemain awal):** buka tab *Masuk*, isi nomor HP, lalu buat PIN 6 angka saat pertama kali. Saudara dengan nomor yang sama (misalnya Raja & Zakir) masuk dalam satu akun keluarga.
-- **Pemain baru:** tab *Daftar baru*, lalu tunggu persetujuan pelatih.
-- **Pelatih:** tab *Pelatih*, masuk dengan PIN pelatih. Di sana pelatih bisa memverifikasi pendaftaran, menandai lunas, mengirim pengingat WhatsApp, menambah atau mengubah pemain, mereset PIN member, dan mengubah pengaturan.
-
-## Keamanan
-
-- PIN disimpan sebagai hash (SHA-256 + salt), bukan angka asli.
-- Lima kali PIN salah akan mengunci percobaan selama 15 menit.
-- Sesi login berlaku 6 jam.
-- Jangan bagikan link Google Sheet ke member. Mereka cukup memakai website.
+Repo harus **Public** (paket gratis), lalu **Settings → Pages → Deploy from a branch → main / (root)**.
+Alamat: https://borneo-inspired.github.io/bisa/
