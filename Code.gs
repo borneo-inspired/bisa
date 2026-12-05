@@ -55,10 +55,20 @@ function tab(name) {
   const sh = ss().getSheetByName(name);
   const v = sh.getDataRange().getValues();
   const h = v.shift().map(String);
-  return { sh: sh, h: h, list: v.map(function (r, i) { const o = { _r: i + 2 }; h.forEach(function (k, j) { o[k] = str(r[j]); }); return o; }) };
+  return { sh: sh, h: h, list: v.map(function (r, i) {
+    const o = { _r: i + 2 };
+    h.forEach(function (k, j) { o[k] = str(r[j]); });
+    if (o.bulan) o.bulan = o.bulan.slice(0, 7); // Sheets kadang mengubah "2026-12" jadi tanggal
+    return o;
+  }) };
 }
-function add(name, o) { const t = tab(name); t.sh.appendRow(t.h.map(function (k) { return o[k] == null ? '' : String(o[k]); })); }
-function setRow(t, o) { t.sh.getRange(o._r, 1, 1, t.h.length).setValues([t.h.map(function (k) { return o[k] == null ? '' : String(o[k]); })]); }
+/* tulis sebagai teks agar Sheets tidak mengubah "2026-12" jadi tanggal atau "+62..." jadi rumus */
+function writeRow(t, r, o) {
+  t.sh.getRange(r, 1, 1, t.h.length).setNumberFormat('@')
+    .setValues([t.h.map(function (k) { return o[k] == null ? '' : String(o[k]); })]);
+}
+function add(name, o) { const t = tab(name); writeRow(t, t.sh.getLastRow() + 1, o); }
+function setRow(t, o) { writeRow(t, o._r, o); }
 function delRows(t, list) { list.map(function (o) { return o._r; }).sort(function (a, b) { return b - a; }).forEach(function (r) { t.sh.deleteRow(r); }); }
 
 function cfg() {
