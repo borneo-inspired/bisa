@@ -69,11 +69,12 @@ label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 <main id="vLogin" hidden>
 <section class="band lhero"><div class="wrap lgrid">
 <div>
-<h1>Satu pemain, satu klub.</h1>
+<h1>We learn, we play, we joy.</h1>
 <p>Masuk untuk melihat status iuran dan data pemain. Pemain baru bisa mendaftar di sini dan akan aktif setelah diverifikasi pelatih.</p>
 <div class="rule"><h3>Aturan pendaftaran</h3><ol>
-<li>Pemain yang <b>masih terdaftar</b> di klub lain atau di sistem PSSI tidak dapat mendaftar.</li>
-<li>Pemain yang pernah di klub lain wajib sudah keluar resmi dan siap menunjukkan surat keluar atau mutasi.</li>
+<li>Pemain yang <b>sedang berlatih di SSB lain</b> atau masih terdaftar di sistem PSSI tidak dapat mendaftar.</li>
+<li>Pemain yang pernah di SSB lain wajib menyerahkan <b>surat pernyataan keluar</b> dari SSB sebelumnya kepada manajemen <span class="nmSSB">akademi</span>.</li>
+<li>Data diri wajib diisi lengkap, termasuk <b>NIK</b> sesuai Kartu Keluarga.</li>
 <li>Setiap pendaftaran diperiksa pelatih sebelum akun aktif.</li></ol></div>
 <p class="note" id="setupNote" hidden style="color:var(--ink)">Website belum disambungkan ke Google Sheet. Isi <b>API_URL</b> di index.html sesuai panduan README.</p>
 </div>
@@ -98,18 +99,22 @@ label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 <form class="pane" id="fDaftar" hidden>
 <h3>Daftar pemain baru</h3>
 <label>Nama lengkap pemain<input id="dNama" required autocomplete="off"></label>
-<div class="two"><label>Tanggal lahir<input id="dLahir" type="date" required></label><label>Posisi<select id="dPos"><option value="">Belum tahu</option><option>Kiper</option><option>Bek</option><option>Gelandang</option><option>Penyerang</option></select></label></div>
+<div class="two"><label>Tempat lahir<input id="dTempat" required autocomplete="off"></label><label>Tanggal lahir<input id="dLahir" type="date" required></label></div>
+<label>NIK pemain (16 angka, lihat Kartu Keluarga)<input id="dNik" inputmode="numeric" maxlength="16" required autocomplete="off" placeholder="61xxxxxxxxxxxxxx"></label>
+<p class="hint" id="dNikInfo" style="margin-top:-6px">NIK dicocokkan otomatis dengan tanggal lahir. NIK disimpan rahasia dan hanya terlihat oleh pelatih.</p>
+<div class="two"><label>Posisi<select id="dPos"><option value="">Belum tahu</option><option>Goal Keeper</option><option>Defender</option><option>Midfielder</option><option>Striker</option></select></label><label>Tahun bergabung<input id="dGabung" type="number" min="2000" max="2100" inputmode="numeric"></label></div>
 <label>Nomor HP (WhatsApp)<input id="dHp" inputmode="tel" required placeholder="+62 812-3456-7890"></label>
-<div><label style="margin-bottom:6px">Status di klub lain / sistem PSSI</label>
+<div><label style="margin-bottom:6px">Status di SSB / klub lain dan sistem PSSI</label>
 <div class="radio" id="dKlub">
-<label><input type="radio" name="klub" value="tidak" checked>Belum pernah terdaftar di klub lain</label>
-<label><input type="radio" name="klub" value="pernah">Pernah, tapi sudah keluar resmi (ada surat keluar atau mutasi)</label>
-<label><input type="radio" name="klub" value="masih">Masih terdaftar di klub lain atau di sistem PSSI</label>
+<label><input type="radio" name="klub" value="tidak" checked>Belum pernah berlatih di SSB / klub lain</label>
+<label><input type="radio" name="klub" value="pernah">Pernah di SSB lain, sudah keluar dan sudah ada surat pernyataan keluar</label>
+<label><input type="radio" name="klub" value="masih">Masih berlatih di SSB lain atau terdaftar di sistem PSSI</label>
 </div></div>
-<label id="dKlubNamaL" hidden>Nama klub sebelumnya<input id="dKlubNama"></label>
-<div class="warn" id="dMasih" hidden>Pemain yang masih terdaftar di klub lain tidak bisa mendaftar di sini. Selesaikan dulu surat keluar atau mutasi dari klub lama.</div>
+<label id="dKlubNamaL" hidden>Nama SSB / klub sebelumnya<input id="dKlubNama"></label>
+<div class="warn" id="dMasih" hidden>Pemain yang masih berlatih di SSB lain tidak bisa mendaftar di sini. Selesaikan dulu surat pernyataan keluar dari SSB tersebut.</div>
 <div class="two"><label>Buat PIN (6 angka)<input id="dPin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="new-password"></label><label>Ulangi PIN<input id="dPin2" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="new-password"></label></div>
-<label class="check"><input type="checkbox" id="dSetuju">Saya menyatakan data ini benar dan pemain tidak sedang terdaftar di klub lain maupun di sistem PSSI. Jika terbukti masih terdaftar, pelatih berhak membatalkan akun.</label>
+<label class="check"><input type="checkbox" id="dSetuju">Saya menyatakan data ini benar dan pemain <b>tidak sedang berlatih di SSB lain</b> maupun terdaftar di klub lain atau sistem PSSI. Jika terbukti tidak benar, manajemen berhak membatalkan keanggotaan.</label>
+<label class="check" id="dKeluarL" hidden><input type="checkbox" id="dKeluar">Saya menyatakan pemain <b>sudah menyerahkan surat pernyataan keluar</b> dari SSB sebelumnya kepada manajemen <span class="nmSSB">akademi</span>, dan surat tersebut sudah diterima oleh manajemen <span class="nmSSB">akademi</span>.</label>
 <button class="btn red" type="submit" id="dBtn">Kirim pendaftaran</button>
 </form>
 
@@ -154,7 +159,7 @@ label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{width:220px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;color:var(--ink);min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}.seg button.on{background:var(--g);color:#fff}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:14px;color:var(--mute);font-weight:600}
-.no{color:var(--mute);font-variant-numeric:tabular-nums;width:3em}.ph{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.no{color:var(--mute);font-variant-numeric:tabular-nums;width:3em}.ph{white-space:nowrap;font-variant-numeric:tabular-nums}
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;min-height:36px}
 .st.ok{background:light-dark(#e3f4ea,#123524);color:var(--ok)}.st.no2{background:light-dark(#fde8e7,#3a1513);color:var(--bad)}
 .sib{font-size:12px;color:var(--mute);display:block}.chip{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;background:light-dark(#fff6d6,#2e2a10);color:light-dark(#7a5b00,#f5d46a);margin-left:6px;font-weight:600}
@@ -191,13 +196,25 @@ details.card{padding:12px 16px}details summary{cursor:pointer;font-weight:700;mi
 </div></section>
 
 <section class="band" id="verifikasi"><div class="wrap">
-<div class="head"><div><h2>Pendaftaran menunggu verifikasi</h2><p class="hint" style="margin-top:6px">Sebelum menyetujui, pastikan pemain tidak masih terdaftar di klub lain atau di sistem PSSI. Minta surat keluar atau mutasi bila pernah di klub lain.</p></div></div>
+<div class="head"><div><h2>Pendaftaran menunggu verifikasi</h2><p class="hint" style="margin-top:6px">Sebelum menyetujui, pastikan pemain tidak sedang berlatih di SSB lain dan cocokkan NIK dengan Kartu Keluarga. Bila pernah di SSB lain, terima dulu surat pernyataan keluarnya; persetujuan menandai surat itu sudah diterima manajemen.</p></div></div>
 <div class="pend" id="pend"></div>
 <details class="card" style="margin-top:14px"><summary id="tolakSum">Pendaftaran ditolak</summary><div id="tolak"></div></details>
 </div></section>
 
+<style>
+.ku{display:flex;gap:6px;flex-wrap:wrap}.ku button{min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;font-weight:600;cursor:pointer}.ku button.on{background:var(--g);border-color:var(--g);color:#fff}.ku b{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
+.miss{color:var(--bad);font-size:13px;font-weight:600}.kt{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13px;background:light-dark(#e3f4ea,#123524);color:var(--ok);white-space:nowrap}
+.dd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:15px;margin:0}.dd dt{color:var(--mute)}.dd dd{margin:0}
+.lengkapi{border:1px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+</style>
+<section class="band" id="datapemain" style="padding-top:0"><div class="wrap">
+<div class="head"><div><h2>Data pemain per kategori usia</h2><p class="hint" style="margin-top:6px">Kategori dihitung dari tahun lahir: usia tahun ini 8 tahun ke bawah masuk KU-8, 9–10 tahun KU-10, dan seterusnya sampai KU-18.</p></div></div>
+<div class="ku" id="kuF"></div>
+<div class="card" style="margin-top:12px"><table class="stack"><thead><tr><th>Pemain</th><th>Tempat, tgl lahir</th><th>Kategori</th><th>Posisi</th><th>Bergabung</th><th>NIK</th><th>Surat keluar SSB lama</th><th></th></tr></thead><tbody id="dpRows"></tbody></table></div>
+</div></section>
+
 <section class="band" id="pemain" style="padding-top:0"><div class="wrap">
-<div class="head"><h2>Daftar pemain aktif</h2>
+<div class="head"><h2>Iuran pemain aktif</h2>
 <div class="tools"><input id="q" type="search" placeholder="Cari nama atau nomor"><div class="seg" id="flt"><button data-f="all" class="on">Semua</button><button data-f="due">Belum</button><button data-f="paid">Lunas</button></div></div></div>
 <div class="card"><table class="stack"><thead><tr><th>No</th><th>Pemain</th><th>No. HP</th><th>Status iuran</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div></section>
@@ -213,7 +230,10 @@ details.card{padding:12px 16px}details summary{cursor:pointer;font-weight:700;mi
 <h3 id="pfT">Tambah pemain</h3>
 <label>Nama pemain<input id="fN" required autocomplete="off"></label>
 <label>No. HP orang tua (WhatsApp)<input id="fP" required inputmode="tel" placeholder="+62 812-3456-7890"></label>
-<div class="two"><label>Tanggal lahir<input id="fL" type="date"></label><label>Posisi<select id="fPos"><option value="">Belum tahu</option><option>Kiper</option><option>Bek</option><option>Gelandang</option><option>Penyerang</option></select></label></div>
+<div class="two"><label>Tempat lahir<input id="fT" autocomplete="off"></label><label>Tanggal lahir<input id="fL" type="date"></label></div>
+<label>NIK (16 angka)<input id="fNik" inputmode="numeric" maxlength="16" autocomplete="off"></label>
+<div class="two"><label>Posisi<select id="fPos"><option value="">Belum tahu</option><option>Goal Keeper</option><option>Defender</option><option>Midfielder</option><option>Striker</option></select></label><label>Tahun bergabung<input id="fG" type="number" min="2000" max="2100"></label></div>
+<label>Surat pernyataan keluar SSB lama<select id="fSK"><option>Tidak perlu</option><option>Diserahkan</option><option>Diterima manajemen</option></select></label>
 <div class="acts"><button class="btn red" type="submit" id="pfB">Simpan pemain</button><button class="btn" type="button" id="pfC" hidden>Batal</button></div>
 <p class="hint">Pemain yang ditambah pelatih langsung aktif dan membuat PIN sendiri saat pertama masuk.</p>
 </form>
@@ -251,6 +271,19 @@ const mName=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).t
 const mShort=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'short'})};
 const dShort=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return d||'';const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 const wa=(d,t)=>'https://wa.me/'+d+'?text='+encodeURIComponent(t);
+/* kategori usia dari tahun lahir: KU-8, KU-10, ... KU-18 */
+const KU=[8,10,12,14,16,18];
+const umur=t=>/^\d{4}-/.test(t||'')?now.getFullYear()-Number(t.slice(0,4)):null;
+const kat=t=>{const u=umur(t);if(u===null)return '';const k=KU.find(x=>u<=x);return k?'KU-'+k:'Senior'};
+const POSL={Kiper:'Goal Keeper',Bek:'Defender',Gelandang:'Midfielder',Penyerang:'Striker'};
+const posisi=p=>POSL[p]||p||'';
+/* NIK: 16 angka, digit 7-12 = tgl-bln-thn lahir (perempuan: tanggal +40) */
+function cekNik(n,lahir){n=String(n||'').replace(/\D/g,'');if(!/^\d{16}$/.test(n))return 'NIK harus 16 angka.';
+  let dd=+n.substr(6,2);const mm=+n.substr(8,2),yy=n.substr(10,2);if(dd>40)dd-=40;
+  if(dd<1||dd>31||mm<1||mm>12)return 'NIK tidak valid: bagian tanggal lahir di NIK tidak benar.';
+  const m=String(lahir||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m&&(+m[3]!==dd||+m[2]!==mm||m[1].slice(2)!==yy))return 'NIK tidak cocok dengan tanggal lahir. Periksa kembali NIK di Kartu Keluarga.';return ''}
+const lengkap=p=>p.tempat_lahir&&p.tgl_lahir&&p.punya_nik&&p.posisi;
 
 let busy=0,tt=null;
 const bar=n=>{busy+=n;$('#load').classList.toggle('on',busy>0)};
@@ -270,9 +303,9 @@ async function api(action,data={}){
 }
 async function run(btn,fn){if(btn)btn.disabled=true;try{await fn()}catch(e){toast(e.message,true)}finally{if(btn)btn.disabled=false}}
 
-function brand(c){if(!c)return;$('#bName').textContent=$('#fName').textContent=c.ssb||'Sekolah Sepak Bola';$('#bCoach').textContent=c.coach?'Pelatih: '+c.coach:'Portal pemain & pelatih'}
+function brand(c){if(!c)return;$$('.nmSSB').forEach(x=>x.textContent=c.ssb||'akademi');$('#bName').textContent=$('#fName').textContent=c.ssb||'Sekolah Sepak Bola';$('#bCoach').textContent=c.coach?'Pelatih: '+c.coach:'Portal pemain & pelatih'}
 function show(v){for(const id of ['vLogin','vMember','vAdmin'])$('#'+id).hidden=id!==v;
-  $('#nav').innerHTML=v==='vAdmin'?'<a href="#verifikasi">Verifikasi</a><a href="#pemain">Pemain</a><a href="#pengingat">Pengingat</a><a href="#tambah">Pengaturan</a><button id="out">Keluar</button>':v==='vMember'?'<button id="out">Keluar</button>':'';
+  $('#nav').innerHTML=v==='vAdmin'?'<a href="#verifikasi">Verifikasi</a><a href="#datapemain">Data Pemain</a><a href="#pemain">Iuran</a><a href="#pengingat">Pengingat</a><a href="#tambah">Pengaturan</a><button id="out">Keluar</button>':v==='vMember'?'<button id="out">Keluar</button>':'';
   window.scrollTo(0,0)}
 function logout(){setTok('','');show('vLogin');pane('masuk')}
 $('#nav').addEventListener('click',e=>{if(e.target.id==='out')logout()});
@@ -288,16 +321,23 @@ $('#fMasuk').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,as
 $('#aBack').addEventListener('click',()=>pane('masuk'));
 $('#fAktif').addEventListener('submit',e=>{e.preventDefault();if($('#aPin').value!==$('#aPin2').value)return toast('PIN tidak sama.',true);
   run(e.submitter,async()=>{const j=await api('aktivasi',{hp:$('#mHp').value,pin:$('#aPin').value});setTok(j.token,'member');$('#fAktif').reset();loadMember()})});
-$('#dKlub').addEventListener('change',()=>{const v=document.querySelector('[name=klub]:checked').value;$('#dKlubNamaL').hidden=v==='tidak';$('#dMasih').hidden=v!=='masih';$('#dBtn').textContent=v==='masih'?'Pendaftaran tidak dapat dilanjutkan':'Kirim pendaftaran'});
+$('#dKlub').addEventListener('change',()=>{const v=document.querySelector('[name=klub]:checked').value;$('#dKlubNamaL').hidden=v==='tidak';$('#dKeluarL').hidden=v!=='pernah';$('#dMasih').hidden=v!=='masih';$('#dBtn').textContent=v==='masih'?'Pendaftaran tidak dapat dilanjutkan':'Kirim pendaftaran'});
 $('#fDaftar').addEventListener('submit',e=>{e.preventDefault();
   const k=document.querySelector('[name=klub]:checked').value;
   if($('#dPin').value!==$('#dPin2').value)return toast('PIN tidak sama.',true);
   if(!$('#dSetuju').checked)return toast('Centang pernyataan pendaftaran dulu.',true);
-  run(e.submitter,async()=>{const j=await api('daftar',{nama:$('#dNama').value,tgl_lahir:$('#dLahir').value,hp:$('#dHp').value,posisi:$('#dPos').value,klub_status:k,klub_nama:$('#dKlubNama').value,pin:$('#dPin').value,setuju:true});
-    toast(j.pesan);$('#fDaftar').reset();$('#dKlub').dispatchEvent(new Event('change'));pane('masuk')})});
+  if(k==='pernah'&&!$('#dKeluar').checked)return toast('Centang pernyataan surat keluar dari SSB sebelumnya.',true);
+  const nikErr=cekNik($('#dNik').value,$('#dLahir').value);if(nikErr)return toast(nikErr,true);
+  run(e.submitter,async()=>{const j=await api('daftar',{nama:$('#dNama').value,tempat_lahir:$('#dTempat').value,tgl_lahir:$('#dLahir').value,nik:$('#dNik').value,hp:$('#dHp').value,posisi:$('#dPos').value,tahun_gabung:$('#dGabung').value,klub_status:k,klub_nama:$('#dKlubNama').value,pin:$('#dPin').value,setuju:true,setuju_keluar:$('#dKeluar').checked});
+    toast(j.pesan);$('#fDaftar').reset();$('#dGabung').value=now.getFullYear();$('#dKlub').dispatchEvent(new Event('change'));pane('masuk')})});
+$('#dGabung').value=now.getFullYear();
+['#dNik','#dLahir'].forEach(x=>$(x).addEventListener('input',()=>{const v=$('#dNik').value;$('#dNikInfo').textContent=v.length===16?(cekNik(v,$('#dLahir').value)||'NIK cocok dengan tanggal lahir.'):'NIK dicocokkan otomatis dengan tanggal lahir. NIK disimpan rahasia dan hanya terlihat oleh pelatih.'}));
 $('#fPelatih').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{const j=await api('admin_login',{pin:$('#pPin').value});setTok(j.token,'admin');$('#pPin').value='';loadAdmin()})});
 
 /* ---------- halaman member ---------- */
+document.addEventListener('submit',e=>{const f=e.target.closest('.lengkapi');if(!f)return;e.preventDefault();
+  const id=f.closest('.kid').dataset.id,nik=f.nik?f.nik.value:'';if(nik){const er=cekNik(nik,f.lahir.value);if(er)return toast(er,true)}
+  run(e.submitter,async()=>{await api('me_update',{id,tempat_lahir:f.tempat.value,tgl_lahir:f.lahir.value,nik,posisi:f.pos.value});toast('Data diri tersimpan.');loadMember()})});
 async function loadMember(){
   const j=await api('me');brand(j.cfg);show('vMember');
   const ps=j.players,c=j.cfg;
@@ -305,7 +345,10 @@ async function loadMember(){
   $('#mSub').textContent='Iuran '+rp(c.fee)+' per pemain, jatuh tempo tanggal '+c.due+' setiap bulan.';
   const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
   $('#kids').innerHTML=ps.map(p=>{const t=(j.pay[curM]||{})[p.id];
-    return `<div class="card kid"><h2>${esc(p.nama)}</h2><div class="meta">${p.posisi?`<span>${esc(p.posisi)}</span>`:''}${p.tgl_lahir?`<span>Lahir ${esc(dShort(p.tgl_lahir))}</span>`:''}<span>Terdaftar ${esc(dShort(p.tgl_daftar))}</span></div>
+    const k=kat(p.tgl_lahir);
+    return `<div class="card kid" data-id="${esc(p.id)}"><h2>${esc(p.nama)} ${k?`<span class="kt">${esc(k)}</span>`:''}</h2>
+    <dl class="dd"><dt>Tempat, tgl lahir</dt><dd>${p.tempat_lahir||p.tgl_lahir?esc([p.tempat_lahir,dShort(p.tgl_lahir)].filter(Boolean).join(', ')):'<span class="miss">belum diisi</span>'}</dd><dt>Posisi</dt><dd>${esc(posisi(p.posisi))||'<span class="miss">belum diisi</span>'}</dd><dt>NIK</dt><dd>${p.punya_nik?esc(p.nik_mask):'<span class="miss">belum diisi</span>'}</dd><dt>Bergabung</dt><dd>${esc(p.tahun_gabung||(p.tgl_daftar||'').slice(0,4))}</dd></dl>
+    ${lengkap(p)?'':`<form class="lengkapi"><b>Lengkapi data diri ${esc(p.nama)}</b><div class="two"><label>Tempat lahir<input name="tempat" value="${esc(p.tempat_lahir)}" required></label><label>Tanggal lahir<input name="lahir" type="date" value="${esc(p.tgl_lahir)}" required></label></div>${p.punya_nik?'':'<label>NIK (16 angka, lihat Kartu Keluarga)<input name="nik" inputmode="numeric" maxlength="16" required></label>'}<label>Posisi<select name="pos">${['','Goal Keeper','Defender','Midfielder','Striker'].map(o=>`<option${posisi(p.posisi)===o?' selected':''} value="${o}">${o||'Belum tahu'}</option>`).join('')}</select></label><button class="btn green" type="submit">Simpan data diri</button></form>`}
     <div class="big ${t?'ok':'no'}"><b>${t?'Lunas':'Belum bayar'}</b>${t?'Dibayar '+esc(dShort(t)):esc(rp(c.fee))+' untuk '+esc(mName(curM))}</div>
     <div><p class="hint" style="margin-bottom:6px">Riwayat 6 bulan</p><div class="hist">${months.map(m=>{const ok=(j.pay[m]||{})[p.id];return `<span class="${ok?'ok':'no'}" title="${esc(mName(m))}">${esc(mShort(m))}</span>`}).join('')}</div></div></div>`}).join('')||'<div class="card empty">Belum ada pemain aktif.</div>';
   const a=$('#mWa');if(c.coach_hp){a.hidden=false;a.href=wa(dig(c.coach_hp),'Halo '+(c.coach||'Coach')+', saya orang tua/wali '+ps.map(p=>p.nama).join(' & ')+'. ')}else a.hidden=true;
@@ -333,14 +376,22 @@ function pitch(){
   $('#pitch').innerHTML=s;
 }
 
-function renderAdmin(){
+let KF='all';
+function renderData(){const A=act(),cnt={};A.forEach(p=>{const k=kat(p.tgl_lahir)||'?';cnt[k]=(cnt[k]||0)+1});
+  const opts=[['all','Semua',A.length],...KU.map(x=>['KU-'+x,'KU-'+x,cnt['KU-'+x]||0]),...(cnt.Senior?[['Senior','Senior',cnt.Senior]]:[]),['kurang','Belum lengkap',A.filter(p=>!lengkap(p)).length]];
+  $('#kuF').innerHTML=opts.map(([v,l,n])=>`<button data-ku="${v}" class="${KF===v?'on':''}" title="${v.startsWith('KU-')?'Kategori usia '+v.slice(3)+' tahun':''}">${l}<b>${n}</b></button>`).join('');
+  const list=A.filter(p=>KF==='all'||(KF==='kurang'?!lengkap(p):kat(p.tgl_lahir)===KF)).sort((a,b)=>(a.tgl_lahir||'9').localeCompare(b.tgl_lahir||'9')).reverse();
+  const m='<span class="miss">belum</span>';
+  $('#dpRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.nama)}</b></td><td>${p.tempat_lahir||p.tgl_lahir?esc([p.tempat_lahir,dShort(p.tgl_lahir)].filter(Boolean).join(', ')):m}</td><td>${kat(p.tgl_lahir)?`<span class="kt">${esc(kat(p.tgl_lahir))}</span> <span class="hint">${umur(p.tgl_lahir)} th</span>`:m}</td><td>${esc(posisi(p.posisi))||m}</td><td>${esc(p.tahun_gabung||(p.tgl_daftar||'').slice(0,4))}</td><td class="ph">${p.punya_nik?esc(p.nik_mask):m}</td><td>${esc(p.surat_keluar||'Tidak perlu')}</td><td><button class="btn sm" data-e="${esc(p.id)}">Ubah</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tidak ada pemain di kategori ini.</td></tr>'}
+$('#kuF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;KF=b.dataset.ku;renderData()});
+function renderAdmin(){renderData();
   $('#hTitle').textContent='Iuran latihan '+mName(M);
   const A=act(),n=A.length,pd=A.filter(p=>paid(p.id)).length,fee=D.cfg.fee;
   $('#kPaid').textContent=pd+' / '+n;$('#kDue').textContent=n-pd;$('#kSum').textContent=rp(pd*fee);$('#kLeft').textContent=rp((n-pd)*fee);
   $('#pBar').style.width=(n?pd/n*100:0)+'%';pitch();
   const pend=D.players.filter(p=>p.status==='menunggu'),tol=D.players.filter(p=>p.status==='ditolak');
-  const klubTxt={tidak:'Belum pernah di klub lain',pernah:'Pernah di klub lain, mengaku sudah keluar resmi',masih:'Masih terdaftar di klub lain'};
-  $('#pend').innerHTML=pend.map(p=>`<div class="card pc"><h3>${esc(p.nama)}</h3><dl><dt>Lahir</dt><dd>${esc(dShort(p.tgl_lahir))}</dd><dt>No. HP</dt><dd class="ph">${esc(p.hp)}</dd><dt>Posisi</dt><dd>${esc(p.posisi||'-')}</dd><dt>Klub lain</dt><dd>${esc(klubTxt[p.klub_lain]||p.klub_lain)}</dd>${p.catatan?`<dt>Catatan</dt><dd>${esc(p.catatan)}</dd>`:''}<dt>Daftar</dt><dd>${esc(dShort(p.tgl_daftar))}</dd></dl>${p.klub_lain==='pernah'?'<div class="note">Minta surat keluar atau mutasi sebelum menyetujui.</div>':''}<div class="acts"><button class="btn green sm" data-ok="${esc(p.id)}">Setujui</button><button class="btn red sm" data-no="${esc(p.id)}">Tolak</button><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(wa(dig(p.hp),'Halo, kami dari '+(D.cfg.ssb||'SSB')+'. Pendaftaran '+p.nama+' sedang kami verifikasi.'))}">Chat</a></div></div>`).join('')||'<div class="card empty">Tidak ada pendaftaran baru.</div>';
+  const klubTxt={tidak:'Belum pernah di SSB lain',pernah:'Pernah di SSB lain, surat pernyataan keluar diserahkan',masih:'Masih berlatih di SSB lain'};
+  $('#pend').innerHTML=pend.map(p=>`<div class="card pc"><h3>${esc(p.nama)}</h3><dl><dt>Lahir</dt><dd>${esc([p.tempat_lahir,dShort(p.tgl_lahir)].filter(Boolean).join(', '))} ${kat(p.tgl_lahir)?`<span class="kt">${esc(kat(p.tgl_lahir))}</span>`:''}</dd><dt>NIK</dt><dd class="ph">${esc(p.nik||'-')}</dd><dt>Bergabung</dt><dd>${esc(p.tahun_gabung||'-')}</dd><dt>No. HP</dt><dd class="ph">${esc(p.hp)}</dd><dt>Posisi</dt><dd>${esc(posisi(p.posisi)||'-')}</dd><dt>SSB lain</dt><dd>${esc(klubTxt[p.klub_lain]||p.klub_lain)}</dd>${p.catatan?`<dt>Catatan</dt><dd>${esc(p.catatan)}</dd>`:''}<dt>Daftar</dt><dd>${esc(dShort(p.tgl_daftar))}</dd></dl>${p.klub_lain==='pernah'?'<div class="note">Pernah di SSB lain: terima surat pernyataan keluar sebelum menyetujui.</div>':''}<div class="acts"><button class="btn green sm" data-ok="${esc(p.id)}">Setujui</button><button class="btn red sm" data-no="${esc(p.id)}">Tolak</button><a class="btn wa sm" target="_blank" rel="noopener" href="${esc(wa(dig(p.hp),'Halo, kami dari '+(D.cfg.ssb||'SSB')+'. Pendaftaran '+p.nama+' sedang kami verifikasi.'))}">Chat</a></div></div>`).join('')||'<div class="card empty">Tidak ada pendaftaran baru.</div>';
   $('#tolakSum').textContent='Pendaftaran ditolak ('+tol.length+')';
   $('#tolak').innerHTML=tol.length?tol.map(p=>`<div style="padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center"><span><b>${esc(p.nama)}</b> · <span class="ph">${esc(p.hp)}</span><br><span class="hint">${esc(p.catatan||p.pernyataan)} · ${esc(dShort(p.tgl_daftar))}</span></span><span class="acts"><button class="btn sm" data-ok="${esc(p.id)}">Aktifkan</button><button class="btn sm" data-d="${esc(p.id)}">Hapus</button></span></div>`).join(''):'<p class="hint" style="padding:8px 0">Belum ada.</p>';
   const g=fams(),q=Q.toLowerCase(),qd=Q.replace(/\D/g,'');
@@ -370,7 +421,7 @@ $('#vAdmin').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.no)setStatus(b.dataset.no,'ditolak',b);
   if(b.dataset.d)del(b);
   if(b.dataset.pin)run(b,async()=>{const j=await api('admin_reset_pin',{id:b.dataset.pin});upd(j.player);renderAdmin();toast('PIN '+j.player.nama+' direset. Member membuat PIN baru saat masuk.')});
-  if(b.dataset.e){const p=D.players.find(x=>x.id===b.dataset.e);editId=p.id;$('#fN').value=p.nama;$('#fP').value=p.hp;$('#fL').value=p.tgl_lahir||'';$('#fPos').value=p.posisi||'';$('#pfT').textContent='Ubah pemain';$('#pfB').textContent='Simpan perubahan';$('#pfC').hidden=false;$('#tambah').scrollIntoView()}
+  if(b.dataset.e){const p=D.players.find(x=>x.id===b.dataset.e);editId=p.id;$('#fN').value=p.nama;$('#fP').value=p.hp;$('#fL').value=p.tgl_lahir||'';$('#fPos').value=posisi(p.posisi);$('#fT').value=p.tempat_lahir||'';$('#fNik').value=p.nik||'';$('#fG').value=p.tahun_gabung||'';$('#fSK').value=p.surat_keluar||'Tidak perlu';$('#pfT').textContent='Ubah pemain';$('#pfB').textContent='Simpan perubahan';$('#pfC').hidden=false;$('#tambah').scrollIntoView()}
   if(b.dataset.c){const t=b.closest('.fam').querySelector('.prev').textContent;navigator.clipboard.writeText(t).then(()=>b.textContent='Tersalin',()=>b.textContent='Salin manual')}
 });
 $('#fams').addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(!a)return;const hp=a.dataset.s;
@@ -379,7 +430,8 @@ $('#resetSent').addEventListener('click',e=>run(e.currentTarget,async()=>{await 
 const resetForm=()=>{editId=null;$('#pf').reset();$('#pfT').textContent='Tambah pemain';$('#pfB').textContent='Simpan pemain';$('#pfC').hidden=true};
 $('#pfC').addEventListener('click',resetForm);
 $('#pf').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{
-  const j=await api('admin_player',{id:editId||'',nama:$('#fN').value,hp:$('#fP').value,tgl_lahir:$('#fL').value,posisi:$('#fPos').value});
+  if($('#fNik').value){const er=cekNik($('#fNik').value,$('#fL').value);if(er)throw new Error(er)}
+  const j=await api('admin_player',{id:editId||'',nama:$('#fN').value,hp:$('#fP').value,tgl_lahir:$('#fL').value,tempat_lahir:$('#fT').value,nik:$('#fNik').value,posisi:$('#fPos').value,tahun_gabung:$('#fG').value,surat_keluar:$('#fSK').value});
   upd(j.player);resetForm();renderAdmin();toast('Data pemain tersimpan.');$('#pemain').scrollIntoView()})});
 $('#pengaturan').addEventListener('submit',e=>{e.preventDefault();run(e.submitter,async()=>{
   const j=await api('admin_cfg',{cfg:{ssb:$('#sS').value.trim()||'Sekolah Sepak Bola',coach:$('#sC').value.trim(),coach_hp:$('#sH').value.trim(),fee:Math.max(0,+$('#sF').value||0),due:Math.min(31,Math.max(1,+$('#sD').value||10)),tpl:$('#sT').value.trim()||D.cfg.tpl}});

@@ -10,7 +10,8 @@ const PIN_PELATIH_AWAL = '246810';
 const TZ = 'Asia/Jakarta';
 
 const HEAD = {
-  Pemain: ['id', 'nama', 'hp', 'tgl_lahir', 'posisi', 'pin_hash', 'status', 'klub_lain', 'pernyataan', 'tgl_daftar', 'catatan'],
+  Pemain: ['id', 'nama', 'hp', 'tgl_lahir', 'posisi', 'pin_hash', 'status', 'klub_lain', 'pernyataan', 'tgl_daftar', 'catatan',
+    'tempat_lahir', 'nik', 'tahun_gabung', 'surat_keluar'],
   Bayar: ['bulan', 'id', 'tgl'],
   Terkirim: ['bulan', 'hp', 'tgl'],
   Pengaturan: ['kunci', 'nilai']
@@ -78,9 +79,41 @@ function cfg() {
   c.fee = Number(c.fee) || 0; c.due = Number(c.due) || 10;
   return c;
 }
-function pub(p) {
-  return { id: p.id, nama: p.nama, hp: p.hp, tgl_lahir: p.tgl_lahir, posisi: p.posisi, status: p.status,
-    klub_lain: p.klub_lain, pernyataan: p.pernyataan, tgl_daftar: p.tgl_daftar, catatan: p.catatan, punya_pin: !!p.pin_hash };
+function maskNik(n) { n = String(n || ''); return n.length === 16 ? n.slice(0, 4) + '********' + n.slice(12) : ''; }
+function pub(p, admin) {
+  const o = { id: p.id, nama: p.nama, hp: p.hp, tgl_lahir: p.tgl_lahir, posisi: p.posisi, status: p.status,
+    klub_lain: p.klub_lain, pernyataan: p.pernyataan, tgl_daftar: p.tgl_daftar, catatan: p.catatan, punya_pin: !!p.pin_hash,
+    tempat_lahir: p.tempat_lahir || '', tahun_gabung: p.tahun_gabung || '', surat_keluar: p.surat_keluar || '',
+    nik_mask: maskNik(p.nik), punya_nik: !!p.nik };
+  if (admin) o.nik = p.nik || '';
+  return o;
+}
+
+/* ---------- NIK: 16 angka, tanggal lahir di digit 7-12 (perempuan +40 pada tanggal) ---------- */
+function cekNik(nik, lahir) {
+  nik = String(nik || '').replace(/\D/g, '');
+  if (!/^\d{16}$/.test(nik)) throw new Error('NIK harus 16 angka.');
+  let dd = Number(nik.substr(6, 2)); const mm = Number(nik.substr(8, 2)), yy = nik.substr(10, 2);
+  if (dd > 40) dd -= 40;
+  if (dd < 1 || dd > 31 || mm < 1 || mm > 12) throw new Error('NIK tidak valid: bagian tanggal lahir di NIK tidak benar.');
+  const m = String(lahir || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m && (Number(m[3]) !== dd || Number(m[2]) !== mm || m[1].slice(2) !== yy))
+    throw new Error('NIK tidak cocok dengan tanggal lahir. Periksa kembali NIK di Kartu Keluarga.');
+  return nik;
+}
+function nikDipakai(list, nik, kecualiId) {
+  return nik && list.some(function (p) { return p.nik === nik && p.status !== 'ditolak' && p.id !== kecualiId; });
+}
+/* tambah kolom baru di sheet Pemain lama tanpa menghapus data */
+function pastikanKolom() {
+  const sh = ss().getSheetByName('Pemain');
+  if (!sh) return;
+  const n = Math.max(sh.getLastColumn(), 1), h = sh.getRange(1, 1, 1, n).getValues()[0].map(String);
+  const kurang = HEAD.Pemain.filter(function (k) { return h.indexOf(k) < 0; });
+  if (kurang.length) {
+    sh.getRange(1, n + 1, 1, kurang.length).setValues([kurang]);
+    sh.getRange(1, n + 1, sh.getMaxRows(), kurang.length).setNumberFormat('@');
+  }
 }
 
 /* ---------- sesi & batas percobaan ---------- */
@@ -103,7 +136,7 @@ function setup() {
   const s = ss();
   Object.keys(HEAD).forEach(function (n) {
     const sh = s.getSheetByName(n) || s.insertSheet(n);
-    sh.getRange('A:K').setNumberFormat('@');
+    sh.getRange('A:Z').setNumberFormat('@');
     if (sh.getLastRow() === 0) { sh.appendRow(HEAD[n]); sh.setFrozenRows(1); }
   });
   const p = props();
@@ -113,7 +146,7 @@ function setup() {
   if (pm.getLastRow() === 1) {
     const t = today();
     pm.getRange(2, 1, SEED.length, HEAD.Pemain.length).setValues(SEED.map(function (x, i) {
-      return ['p' + (i + 1), x[0], x[1], '', '', '', 'aktif', 'tidak', 'Didaftarkan pelatih', t, ''];
+      return ['p' + (i + 1), x[0], x[1], '', '', '', 'aktif', 'tidak', 'Didaftarkan pelatih', t, '', '', '', '', 'Tidak perlu'];
     }));
   }
   const cf = s.getSheetByName('Pengaturan');
@@ -134,6 +167,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
+    pastikanKolom();
     const f = A[b.action];
     if (!f) throw new Error('Aksi tidak dikenal.');
     return out(Object.assign({ ok: true }, f(b)));
@@ -185,22 +219,30 @@ const A = {
     okPin(b.pin);
     if (b.setuju !== true) throw new Error('Anda harus menyetujui pernyataan pendaftaran.');
     if (['tidak', 'pernah', 'masih'].indexOf(b.klub_status) < 0) throw new Error('Pilih status klub sebelumnya.');
+    if (b.klub_status === 'pernah' && b.setuju_keluar !== true) throw new Error('Centang pernyataan surat keluar dari SSB sebelumnya.');
+    const tempat = String(b.tempat_lahir || '').trim();
+    if (tempat.length < 2) throw new Error('Isi tempat lahir.');
+    const nik = cekNik(b.nik, lahir);
     const t = tab('Pemain');
+    if (nikDipakai(t.list, nik)) throw new Error('NIK ini sudah terdaftar di akademi ini. Hubungi pelatih bila ini keliru.');
     const dup = t.list.find(function (p) {
       return p.status !== 'ditolak' && norm(p.nama) === norm(nama) && (dig(p.hp) === dig(hp) || (p.tgl_lahir && p.tgl_lahir === lahir));
     });
     if (dup) throw new Error('Pemain dengan nama ini sudah terdaftar di klub ini. Hubungi pelatih jika lupa PIN.');
     const klub = String(b.klub_nama || '').trim();
     const base = { id: 'p' + Date.now().toString(36), nama: nama, hp: hp, tgl_lahir: lahir, posisi: String(b.posisi || ''),
-      pin_hash: hash(b.pin), klub_lain: b.klub_status, tgl_daftar: today() };
+      pin_hash: hash(b.pin), klub_lain: b.klub_status, tgl_daftar: today(), tempat_lahir: tempat, nik: nik,
+      tahun_gabung: String(b.tahun_gabung || new Date().getFullYear()).replace(/\D/g, '').slice(0, 4),
+      surat_keluar: b.klub_status === 'pernah' ? 'Diserahkan' : 'Tidak perlu' };
     if (b.klub_status === 'masih') {
       add('Pemain', Object.assign(base, { status: 'ditolak', pernyataan: 'Mengaku masih terdaftar di klub lain / sistem PSSI',
         catatan: 'Ditolak otomatis: masih terdaftar di ' + (klub || 'klub lain') }));
       throw new Error('Pendaftaran ditolak. Pemain yang masih terdaftar di klub lain atau di sistem PSSI tidak bisa bergabung, agar tidak merebut pemain klub lain. Selesaikan dulu surat keluar atau mutasi dari klub lama.');
     }
     add('Pemain', Object.assign(base, { status: 'menunggu',
-      pernyataan: 'Menyatakan tidak sedang terdaftar di klub lain maupun sistem PSSI (' + today() + ')',
-      catatan: b.klub_status === 'pernah' ? 'Pernah di ' + (klub || 'klub lain') + ', mengaku sudah keluar resmi. Minta surat keluar/mutasi.' : '' }));
+      pernyataan: 'Menyatakan tidak sedang berlatih di SSB lain maupun terdaftar di sistem PSSI' +
+        (b.klub_status === 'pernah' ? ', dan sudah menyerahkan surat pernyataan keluar dari SSB sebelumnya kepada manajemen' : '') + ' (' + today() + ')',
+      catatan: b.klub_status === 'pernah' ? 'Pernah di ' + (klub || 'SSB lain') + '; menyatakan surat pernyataan keluar sudah diserahkan ke manajemen.' : '' }));
     return { pesan: 'Pendaftaran terkirim. Akun aktif setelah pelatih memverifikasi.' };
   },
 
@@ -211,6 +253,28 @@ const A = {
     tab('Bayar').list.forEach(function (r) { if (s.ids.indexOf(r.id) >= 0) (pay[r.bulan] = pay[r.bulan] || {})[r.id] = r.tgl; });
     const c = cfg();
     return { players: ps.map(pub), pay: pay, cfg: { ssb: c.ssb, coach: c.coach, coach_hp: c.coach_hp, fee: c.fee, due: c.due } };
+  },
+
+  /* member melengkapi data diri yang masih kosong */
+  me_update: function (b) {
+    const s = sess(b.token, 'member');
+    if (s.ids.indexOf(b.id) < 0) throw new Error('Akses ditolak.');
+    const t = tab('Pemain'), p = t.list.find(function (x) { return x.id === b.id; });
+    if (!p) throw new Error('Pemain tidak ditemukan.');
+    const lahir = String(b.tgl_lahir || p.tgl_lahir || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir)) throw new Error('Isi tanggal lahir.');
+    const tempat = String(b.tempat_lahir || p.tempat_lahir || '').trim();
+    if (tempat.length < 2) throw new Error('Isi tempat lahir.');
+    if (!p.nik || b.nik) {
+      const nik = cekNik(b.nik || p.nik, lahir);
+      if (p.nik && nik !== p.nik) throw new Error('NIK yang sudah tersimpan hanya bisa diubah pelatih.');
+      if (nikDipakai(t.list, nik, p.id)) throw new Error('NIK ini sudah dipakai pemain lain. Hubungi pelatih.');
+      p.nik = nik;
+    } else cekNik(p.nik, lahir);
+    p.tgl_lahir = lahir; p.tempat_lahir = tempat;
+    if (b.posisi) p.posisi = String(b.posisi);
+    setRow(t, p);
+    return { player: pub(p) };
   },
 
   admin_login: function (b) {
@@ -225,7 +289,7 @@ const A = {
     const pay = {}, sent = {};
     tab('Bayar').list.forEach(function (r) { (pay[r.bulan] = pay[r.bulan] || {})[r.id] = r.tgl; });
     tab('Terkirim').list.forEach(function (r) { (sent[r.bulan] = sent[r.bulan] || {})[r.hp] = r.tgl; });
-    return { players: tab('Pemain').list.map(pub), pay: pay, sent: sent, cfg: cfg() };
+    return { players: tab('Pemain').list.map(function (p) { return pub(p, true); }), pay: pay, sent: sent, cfg: cfg() };
   },
 
   admin_pay: function (b) {
@@ -247,19 +311,28 @@ const A = {
     sess(b.token, 'admin');
     const nama = String(b.nama || '').trim(), hp = String(b.hp || '').trim();
     if (nama.length < 2 || dig(hp).length < 10) throw new Error('Nama dan nomor HP wajib diisi dengan benar.');
-    const t = tab('Pemain');
+    const t = tab('Pemain'), lahir = String(b.tgl_lahir || '');
+    const nik = b.nik ? cekNik(b.nik, lahir) : '';
+    if (nikDipakai(t.list, nik, b.id || '')) throw new Error('NIK ini sudah dipakai pemain lain.');
+    const isi = function (p) {
+      p.tgl_lahir = lahir; p.posisi = String(b.posisi || ''); p.tempat_lahir = String(b.tempat_lahir || '').trim(); p.nik = nik;
+      p.tahun_gabung = String(b.tahun_gabung || '').replace(/\D/g, '').slice(0, 4);
+      if (b.surat_keluar) p.surat_keluar = String(b.surat_keluar);
+    };
     if (b.id) {
       const p = t.list.find(function (x) { return x.id === b.id; });
       if (!p) throw new Error('Pemain tidak ditemukan.');
-      p.nama = nama; p.hp = hp; p.tgl_lahir = String(b.tgl_lahir || p.tgl_lahir); p.posisi = String(b.posisi || p.posisi);
+      p.nama = nama; p.hp = hp; isi(p);
       setRow(t, p);
-      return { player: pub(p) };
+      return { player: pub(p, true) };
     }
     if (t.list.some(function (p) { return p.status !== 'ditolak' && norm(p.nama) === norm(nama) && dig(p.hp) === dig(hp); })) throw new Error('Pemain ini sudah ada.');
     const o = { id: 'p' + Date.now().toString(36), nama: nama, hp: hp, tgl_lahir: String(b.tgl_lahir || ''), posisi: String(b.posisi || ''),
       pin_hash: '', status: 'aktif', klub_lain: 'tidak', pernyataan: 'Didaftarkan pelatih', tgl_daftar: today(), catatan: '' };
+    isi(o);
+    if (!o.surat_keluar) o.surat_keluar = 'Tidak perlu';
     add('Pemain', o);
-    return { player: pub(o) };
+    return { player: pub(o, true) };
   },
 
   admin_delete: function (b) {
@@ -276,8 +349,9 @@ const A = {
     if (!p) throw new Error('Pemain tidak ditemukan.');
     p.status = b.status;
     if (b.catatan) p.catatan = String(b.catatan);
+    if (b.status === 'aktif' && p.surat_keluar === 'Diserahkan') p.surat_keluar = 'Diterima manajemen';
     setRow(t, p);
-    return { player: pub(p) };
+    return { player: pub(p, true) };
   },
 
   admin_reset_pin: function (b) {
@@ -285,7 +359,7 @@ const A = {
     const t = tab('Pemain'), p = t.list.find(function (x) { return x.id === b.id; });
     if (!p) throw new Error('Pemain tidak ditemukan.');
     p.pin_hash = ''; setRow(t, p);
-    return { player: pub(p) };
+    return { player: pub(p, true) };
   },
 
   admin_cfg: function (b) {
