@@ -7,6 +7,8 @@
  * 3. Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
  */
 const PIN_PELATIH_AWAL = '246810';
+/* PIN developer (pembuat website), terpisah dari PIN pelatih. Isi sementara, jalankan pasangPinDeveloper(), lalu kosongkan lagi. */
+const PIN_DEVELOPER = '';
 const TZ = 'Asia/Jakarta';
 
 const HEAD = {
@@ -158,6 +160,12 @@ function setup() {
   if (def && def.getLastRow() === 0 && s.getSheets().length > 1) s.deleteSheet(def);
 }
 
+function pasangPinDeveloper() {
+  if (!/^\d{6}$/.test(PIN_DEVELOPER)) throw new Error('Isi PIN_DEVELOPER dengan 6 angka dulu.');
+  if (hash(PIN_DEVELOPER) === props().getProperty('ADMIN_HASH')) throw new Error('PIN developer harus berbeda dari PIN pelatih.');
+  props().setProperty('DEV_HASH', hash(PIN_DEVELOPER));
+}
+
 /* ---------- web app ---------- */
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function doGet() { return out({ ok: true, info: 'Portal Pelatih SSB API aktif' }); }
@@ -279,9 +287,11 @@ const A = {
 
   admin_login: function (b) {
     const g = guard('admin'); okPin(b.pin);
-    if (hash(b.pin) !== props().getProperty('ADMIN_HASH')) { g.fail(); throw new Error('PIN pelatih salah.'); }
+    const h = hash(b.pin), dev = props().getProperty('DEV_HASH');
+    const who = h === props().getProperty('ADMIN_HASH') ? 'pelatih' : (dev && h === dev ? 'developer' : '');
+    if (!who) { g.fail(); throw new Error('PIN pelatih salah.'); }
     g.ok();
-    return { role: 'admin', token: newSess({ role: 'admin' }) };
+    return { role: 'admin', token: newSess({ role: 'admin', who: who }) };
   },
 
   admin_data: function (b) {
@@ -374,9 +384,10 @@ const A = {
   },
 
   admin_pin: function (b) {
-    sess(b.token, 'admin'); okPin(b.lama); okPin(b.baru);
-    if (hash(b.lama) !== props().getProperty('ADMIN_HASH')) throw new Error('PIN lama salah.');
-    props().setProperty('ADMIN_HASH', hash(b.baru));
+    const s = sess(b.token, 'admin'); okPin(b.lama); okPin(b.baru);
+    const key = s.who === 'developer' ? 'DEV_HASH' : 'ADMIN_HASH'; // tiap orang hanya mengganti PIN-nya sendiri
+    if (hash(b.lama) !== props().getProperty(key)) throw new Error('PIN lama salah.');
+    props().setProperty(key, hash(b.baru));
     return {};
   }
 };
