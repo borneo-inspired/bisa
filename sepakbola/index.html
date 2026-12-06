@@ -289,7 +289,7 @@ const lengkap=p=>p.tempat_lahir&&p.tgl_lahir&&p.punya_nik&&p.posisi;
 
 let busy=0,tt=null;
 const bar=n=>{busy+=n;$('#load').classList.toggle('on',busy>0)};
-const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,Math.max(4500,String(m).length*70))};
 const setTok=(t,r)=>{TOK=t;ROLE=r;try{if(t){LS.setItem('ssb-tok',t);LS.setItem('ssb-role',r)}else{LS.removeItem('ssb-tok');LS.removeItem('ssb-role')}}catch(e){}};
 
 async function api(action,data={}){
