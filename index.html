@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borneo Inspire</title>
+<meta name="description" content="Borneo Inspire: Soccer Academy dan solusi air bersih, sanitasi, serta tata air kebun sawit di Kalimantan.">
+<meta name="theme-color" content="#06283a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C22 18 12 28 12 40a20 20 0 0 0 40 0C52 28 42 18 32 4z' fill='%2314b8a6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hangat, lokal, dua usaha satu keluarga
+   IDEA: papan penunjuk jalan di tepi sungai Kalimantan — dua arah
+   PICTURE: dua kartu besar bergambar, lapangan hijau dan tetes air di atas kebun sawit
+   COLOUR and TYPE: tinta biru gelap, rumput hijau, teal air; Fraunces + Plus Jakarta Sans
+   LAYOUT: judul pendek, dua kartu sejajar (menumpuk di HP), kontak di bawah */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#061a24);--ink:light-dark(#06283a,#e8f3f2);--mute:light-dark(#4f6a75,#9fbcc3);--card:light-dark(#fff,#0b2733);--line:light-dark(#e3e0d6,#18404f)}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px 0 8px}
+.top .wrap{display:flex;align-items:center;gap:12px}
+.top svg{width:42px;height:42px;flex:none}
+.top b{font:800 22px/1 Fraunces,serif;letter-spacing:.01em}
+.intro{padding:clamp(20px,4vw,44px) 0 clamp(22px,3vw,36px)}
+.intro h1{font-size:clamp(34px,5.2vw,52px);font-weight:800;max-width:15ch}
+.intro p{color:var(--mute);font-size:17px;max-width:52ch;margin-top:12px}
+</style>
+<header class="top"><div class="wrap">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3C16 15 8 23 8 32a16 16 0 0 0 32 0C40 23 32 15 24 3z" fill="url(#lg)"/><path d="M17 33c3-7 9-10 15-10-4 3-7 8-8 15-3 0-5-2-7-5z" fill="#ecfeff" opacity=".9"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs></svg>
+<b>Borneo Inspire</b>
+</div></header>
+<section class="intro"><div class="wrap">
+<h1>Mau ke mana hari ini?</h1>
+<p>Dua layanan dari tim yang sama di Kalimantan Barat. Pilih salah satu untuk masuk.</p>
+</div></section>
+
+<style>
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);padding-bottom:clamp(36px,5vw,64px)}
+.pick{display:flex;flex-direction:column;text-decoration:none;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -22px #06283a66;transition:transform .25s,box-shadow .25s}
+.pick:hover{transform:translateY(-6px);box-shadow:0 26px 50px -24px #06283a88}
+.pick:focus-visible{outline:3px solid #f5c400;outline-offset:4px}
+.art{position:relative;aspect-ratio:16/10}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.body{padding:22px 24px 24px;display:grid;gap:10px;flex:1}
+.tag{font-size:13px;font-weight:700;color:var(--mute)}
+.pick h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.pick p{color:var(--mute)}
+.pick ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pick li{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.go{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.go span{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;color:#fff}
+.soc .go span{background:#0b7a3b}.air .go span{background:linear-gradient(135deg,#14b8a6,#0ea5e9)}
+.soc .tag{color:light-dark(#0b7a3b,#5fd08e)}.air .tag{color:light-dark(#0f8f81,#5eead4)}
+@media(max-width:760px){.choices{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap choices">
+
+<a class="pick soc" href="sepakbola/">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<rect width="640" height="400" fill="#0e8a44"/>
+<g fill="#ffffff10"><rect x="0" width="80" height="400"/><rect x="160" width="80" height="400"/><rect x="320" width="80" height="400"/><rect x="480" width="80" height="400"/></g>
+<g fill="none" stroke="#ffffffb8" stroke-width="4"><rect x="30" y="30" width="580" height="340" rx="4"/><line x1="320" y1="30" x2="320" y2="370"/><circle cx="320" cy="200" r="62"/><rect x="30" y="120" width="90" height="160"/><rect x="520" y="120" width="90" height="160"/><path d="M120 165a40 40 0 0 1 0 70M520 165a40 40 0 0 0 0 70"/></g>
+<circle cx="320" cy="200" r="5" fill="#fff"/>
+<g fill="#d7261e" stroke="#fff" stroke-width="4"><circle cx="210" cy="120" r="15"/><circle cx="240" cy="270" r="15"/><circle cx="420" cy="150" r="15"/></g>
+<g fill="#fff" stroke="#0b7a3b" stroke-width="4"><circle cx="170" cy="210" r="15"/><circle cx="455" cy="255" r="15"/><circle cx="520" cy="200" r="15"/></g>
+<g transform="translate(372 214)"><ellipse cx="0" cy="34" rx="30" ry="8" fill="#00000033"/><circle r="30" fill="#fff"/><path d="M0-12 11-4 7 10H-7L-11-4z" fill="#0d1a12"/><path d="M0-12V-30M11-4 27-10M7 10 17 24M-7 10-17 24M-11-4-27-10" stroke="#0d1a12" stroke-width="3"/></g>
+</svg>
+</div>
+<div class="body">
+<span class="tag">Akademi sepak bola</span>
+<h2>Borneo Inspire Soccer Academy</h2>
+<p>Portal pemain dan pelatih: pendaftaran pemain, cek iuran bulanan, dan pengingat pembayaran lewat WhatsApp.</p>
+<ul><li>Login pemain</li><li>Daftar pemain baru</li><li>Dasbor pelatih</li></ul>
+<div class="go">Masuk portal <span>Sepak bola →</span></div>
+</div>
+</a>
+
+<a class="pick air" href="air/">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06283a"/><stop offset="1" stop-color="#0a4a52"/></linearGradient><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<g stroke="#2b5a2e" stroke-width="7" fill="none" stroke-linecap="round"><path d="M110 330V210"/><path d="M530 330V200"/></g>
+<g fill="#3f7a35"><path d="M110 210c-20-30-55-34-80-20 28-2 56 6 80 20z"/><path d="M110 210c20-30 55-34 80-20-28-2-56 6-80 20z"/><path d="M110 210c-6-32-28-52-52-56 20 12 40 32 52 56z"/><path d="M110 210c6-32 28-52 52-56-20 12-40 32-52 56z"/>
+<path d="M530 200c-20-30-55-34-80-20 28-2 56 6 80 20z"/><path d="M530 200c20-30 55-34 80-20-28-2-56 6-80 20z"/><path d="M530 200c-6-32-28-52-52-56 20 12 40 32 52 56z"/><path d="M530 200c6-32 28-52 52-56-20 12-40 32-52 56z"/></g>
+<path d="M0 320c90-24 170 14 260 0s170-30 260-6 120 14 120 14V400H0z" fill="#9a5b1f"/>
+<path d="M0 345c100-18 200 12 320 0s220-20 320 0V400H0z" fill="#14b8a6" opacity=".85"/>
+<path d="M0 368c110-12 220 10 320 0s210-14 320 0V400H0z" fill="#0ea5e9" opacity=".7"/>
+<g transform="translate(320 165)"><ellipse cx="0" cy="118" rx="58" ry="10" fill="#00000040"/><path d="M0-110C-34-56-72-22-72 26a72 72 0 0 0 144 0C72-22 34-56 0-110z" fill="url(#dr)"/><path d="M-36 30c8-30 30-44 58-44-18 12-30 32-34 62-12 0-18-6-24-18z" fill="#ecfeff" opacity=".85"/></g>
+</svg>
+</div>
+<div class="body">
+<span class="tag">Air bersih, sanitasi &amp; sawit</span>
+<h2>Borneo Inspired: Solusi Air</h2>
+<p>Konsultasi masalah air gambut, sumur dan air minum, septic dan MCK, sampai tata air kebun sawit. Lengkap dengan produk dan instalasinya.</p>
+<ul><li>Cek masalah air</li><li>Booking konsultasi</li><li>Produk &amp; instalasi</li></ul>
+<div class="go">Lihat layanan <span>Air &amp; sawit →</span></div>
+</div>
+</a>
+
+</main>
+
+<style>
+footer{background:#06283a;color:#b8d2d8;font-size:14px;margin-top:auto}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0}
+footer a{color:#fff;font-weight:700;text-decoration:none}
+</style>
+<footer><div class="wrap">
+<span>© <span id="yr">2026</span> Borneo Inspire · Kalimantan Barat</span>
+<span><a href="https://www.youtube.com/@borneoinspire" target="_blank" rel="noopener">YouTube @borneoinspire</a></span>
+</div></footer>
+
+<script>{document.getElementById('yr').textContent=new Date().getFullYear()}</script>
+</body>
+</html>
